@@ -14,8 +14,11 @@ Item {
   property string moduleName
   property var settings
 
-  readonly property color fg: bar ? bar.foreground : "white"
-  readonly property string fontName: bar ? bar.fontFamily : "monospace"
+  readonly property color fg: bar ? bar.foreground : Commons.Color.foreground
+  readonly property color barFg: bar && bar.barForeground ? bar.barForeground : fg
+  readonly property color fgMuted: Qt.rgba(fg.r, fg.g, fg.b, 0.72)
+  readonly property color fgSubtle: Qt.rgba(fg.r, fg.g, fg.b, 0.54)
+  readonly property string fontName: bar ? bar.fontFamily : Style.font.family
   readonly property int maxLabelWidth: 116
   readonly property int marqueeGap: 32
 
@@ -495,7 +498,7 @@ Item {
               required property int index
               width: 3
               radius: 1.5
-              color: root.fg
+              color: root.barFg
               anchors.bottom: parent.bottom
               height: root.isPlaying
                 ? Math.max(3, Math.round(14 * (root.barLevels5[index] || 0.2)))
@@ -526,14 +529,14 @@ Item {
           height: 20
           radius: 4
           color: btnMouse.pressed
-            ? Qt.rgba(root.fg.r, root.fg.g, root.fg.b, 0.28)
-            : (btnMouse.containsMouse ? Qt.rgba(root.fg.r, root.fg.g, root.fg.b, 0.16) : "transparent")
+            ? Qt.rgba(root.barFg.r, root.barFg.g, root.barFg.b, 0.28)
+            : (btnMouse.containsMouse ? Qt.rgba(root.barFg.r, root.barFg.g, root.barFg.b, 0.16) : "transparent")
           opacity: enabledAction ? 1.0 : 0.45
 
           Text {
             anchors.centerIn: parent
             text: btn.glyph
-            color: root.fg
+            color: root.barFg
             font.family: root.fontName
             font.pixelSize: 13
           }
@@ -591,7 +594,7 @@ Item {
           anchors.left: parent.left
           anchors.verticalCenter: parent.verticalCenter
           text: root.displayLabel
-          color: root.fg
+          color: root.barFg
           font.family: root.fontName
           font.pixelSize: 12
           opacity: root.isPlaying ? 0.92 : 0.55
@@ -603,7 +606,7 @@ Item {
           x: primaryLabel.implicitWidth + root.marqueeGap
           anchors.verticalCenter: parent.verticalCenter
           text: root.displayLabel
-          color: root.fg
+          color: root.barFg
           font.family: root.fontName
           font.pixelSize: 12
           opacity: root.isPlaying ? 0.92 : 0.55
@@ -682,7 +685,7 @@ Item {
           visible: root.trackArtist !== ""
           textFormat: Text.PlainText
           text: root.trackArtist
-          color: Qt.darker(root.fg, 1.3)
+          color: root.fgMuted
           font.family: root.fontName
           font.pixelSize: Style.font.bodySmall
           wrapMode: Text.WordWrap
@@ -694,7 +697,7 @@ Item {
           width: parent.width
           textFormat: Text.PlainText
           text: (root.isPlaying ? "Reproduciendo" : "En pausa") + (root.playerIdentity !== "" ? (" · " + root.playerIdentity) : "")
-          color: Qt.darker(root.fg, 1.65)
+          color: root.fgSubtle
           font.family: root.fontName
           font.pixelSize: Style.font.caption
         }
@@ -822,7 +825,7 @@ Item {
             id: posLabel
             anchors.left: parent.left
             text: root.formatDuration(root.positionSec)
-            color: Qt.darker(root.fg, 1.35)
+            color: root.fgMuted
             font.family: root.fontName
             font.pixelSize: Style.font.caption
           }
@@ -830,7 +833,7 @@ Item {
           Text {
             anchors.right: parent.right
             text: root.formatDuration(root.lengthSec)
-            color: Qt.darker(root.fg, 1.35)
+            color: root.fgMuted
             font.family: root.fontName
             font.pixelSize: Style.font.caption
           }
@@ -1007,7 +1010,7 @@ Item {
           horizontalAlignment: Text.AlignRight
           anchors.verticalCenter: parent.verticalCenter
           text: Math.round(root.sinkVolume * 100) + "%"
-          color: root.sinkMuted ? Qt.darker(root.fg, 1.65) : Qt.darker(root.fg, 1.2)
+          color: root.sinkMuted ? root.fgSubtle : root.fgMuted
           font.family: root.fontName
           font.pixelSize: Style.font.caption
         }
